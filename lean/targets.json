@@ -24,6 +24,30 @@
           "value": "这个下界量化了真正多体纠缠所需的局部不交换性。它也通过独立生成元的个数约束真正纠缠的稳定子码的维数。"
         }
       },
+      "review": {
+        "boundary_cases": "N=1 has no nontrivial cuts and lower bound zero. d=2 gives N−1. Empty or redundant generator families are handled by the group and span definitions.",
+        "correspondence": {
+          "conclusion": "The ceiling quotient is equivalent to the natural quotient in the target and the dimension over ZMod d is at least that quotient.",
+          "correspondence": "The eight exact README and Lean anchors account for the complete source statement, including the operator phase, local exponents, common fixed subspace, tensor factorization and implication direction.",
+          "definitions": "Section 2, pp. 2–3 defines the Pauli matrices, stabilizer, fixed space and genuine entanglement. Section 3, p. 4 defines local exponents and their span in Eqs. (28)–(30).",
+          "hypotheses": "Positive N, prime dimension, finite commuting Pauli generators with scalar exclusion, and genuine entanglement across every nontrivial bipartition.",
+          "reviewer": "site-review-08N2aenCdHutl_SuLjOU4VGo-IonTQHWP2PoX3Iov9k",
+          "scope": "Conjecture 1 in the fixed arXiv v2 version. The related maximal-dimension Conjecture 2 and optimal-threshold attainment have distinct conclusions.",
+          "source_statement": "Section 3, p. 5, Eq. (37) conjectures the stated lower bound for genuinely entangled stabilizer subspaces of prime local dimension."
+        },
+        "dependencies": "The target imports Mathlib and defines its mathematical objects locally. The fixed Trureturing result is the subsequent proof and the proposed solution converts the word coordinates.",
+        "domains": "N is a positive natural number, d is any prime natural number, and k is arbitrary, with generator coordinates in the prime residue field and amplitudes in complex numbers.",
+        "evidence": {
+          "audit_sha256": "5b0f9d443b7bc54734d2237fde0a4353bef62341595865b735977b4ced65f25e",
+          "owner_pull_request": 1,
+          "proposal_sha256": "0a4a0627db69c419d9572042da690e284a322a3cf1a8fbdb2b4c206b4e303150"
+        },
+        "nonvacuity": "Finite invertible Pauli matrices and scalar exclusion imply a nonzero common fixed vector, established by the upstream common_fixed_subspace_nontrivial lemma.",
+        "preparer": "site-publication-cabd792266bfce95329b9a04b0c4b1aa8c4c6548",
+        "reviewer": "site-review-08N2aenCdHutl_SuLjOU4VGo-IonTQHWP2PoX3Iov9k",
+        "source_sha256": "ab2667fb2a699cfa44def5491809282adabdf3418878021852cd6728af9ffb02",
+        "target_digest": "6e71afa5dce79c5eb823348dea753e57ea7e467124e667d963484aad20d89ca4"
+      },
       "source": {
         "authors": [
           "Owidiusz Makuta",
@@ -36,7 +60,7 @@
         "revision": "cabd792266bfce95329b9a04b0c4b1aa8c4c6548",
         "sha256": "ab2667fb2a699cfa44def5491809282adabdf3418878021852cd6728af9ffb02"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "6e71afa5dce79c5eb823348dea753e57ea7e467124e667d963484aad20d89ca4"
     }
   }
