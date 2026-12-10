@@ -9,5 +9,35 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-202353-0B69-GenuineStabilizerEntanglementBoundsCommutationRank",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $\\mathbb S=\\langle G_1,\\dots,G_k\\rangle$ be a stabilizer on $N$ parties of the same prime local dimension $d$, and let $V$ be its stabilizer subspace. If $V$ is genuinely multipartite entangled, prove that\n\n$$\\dim_{\\mathbb F_d} K(\\mathbb S)\\geq \\left\\lceil\\frac{N-1}{d-1}\\right\\rceil.$$",
+          "title": "Makuta–Kuzaka–Augusiak Conjecture 1 on the commutation rank of stabilizers",
+          "value": "The bound quantifies how much local noncommutativity is necessary for genuine multipartite entanglement. It also constrains the dimension of a genuinely entangled stabilizer code through the number of independent generators."
+        },
+        "zh": {
+          "statement": "设 $\\mathbb S=\\langle G_1,\\dots,G_k\\rangle$ 是 $N$ 个子系统上的稳定子群，各子系统的局部维数均为素数 $d$。设 $V$ 为其稳定子子空间。若 $V$ 真正多体纠缠，证明\n\n$$\\dim_{\\mathbb F_d} K(\\mathbb S)\\geq \\left\\lceil\\frac{N-1}{d-1}\\right\\rceil.$$",
+          "title": "Makuta–Kuzaka–Augusiak 关于稳定子交换空间维数的猜想 1",
+          "value": "这个下界量化了真正多体纠缠所需的局部不交换性。它也通过独立生成元的个数约束真正纠缠的稳定子码的维数。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Owidiusz Makuta",
+          "Błażej Kuzaka",
+          "Remigiusz Augusiak"
+        ],
+        "locator": "arXiv:2203.16902v2, Section 3, page 5, Conjecture 1, equation (37).",
+        "path": "README.md",
+        "prior_credit": "Makuta, Kuzaka and Augusiak posed Conjecture 1 and proved its two-generator case in Theorem 3. The Trureturing contributors proved Conjecture 1 in Lean using the Chevalley–Warning theorem.",
+        "revision": "cabd792266bfce95329b9a04b0c4b1aa8c4c6548",
+        "sha256": "ab2667fb2a699cfa44def5491809282adabdf3418878021852cd6728af9ffb02"
+      },
+      "state": "preparing",
+      "target_digest": "6e71afa5dce79c5eb823348dea753e57ea7e467124e667d963484aad20d89ca4"
+    }
+  }
 }
