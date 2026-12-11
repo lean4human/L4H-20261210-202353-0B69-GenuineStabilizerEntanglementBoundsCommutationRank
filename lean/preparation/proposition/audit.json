@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "For N=1 the bound is zero. Prime d includes 2 and ensures a positive denominator.",
+      "clause": "domain",
+      "conclusion": "The conclusion applies uniformly to all such data satisfying the stabilizer and entanglement premises.",
+      "definitions": "Fin N indexes parties and ZMod d models the residue field, with Fact d.Prime for dimension.",
+      "dependencies": "The finite indexing and prime field instances in Mathlib implement the source domains.",
+      "hypotheses": "The local dimensions are equal and prime. Every finite stabilizer generating family is allowed.",
+      "nonvacuity": "The scalar-free group condition guarantees a nonzero fixed space for valid stabilizers.",
+      "quantifiers": "All positive N, prime d and finite generator families G of any size k are universally quantified.",
+      "scope_and_credit": "Section 3, p. 4 introduces the prime field and p. 5 states Conjecture 1 for the full domain.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For d=2 the phases follow the source convention. For N=1 there is a single local factor.",
+      "clause": "pauli",
+      "conclusion": "The operator represents the actual complex matrix on the tensor-product basis, with X powers preceding Z powers.",
+      "definitions": "root, shift, clock and displacement realize the source root and matrices. operator multiplies their entries across parties with the global phase.",
+      "dependencies": "Mathlib complex exponentiation, circulant and diagonal matrices and finite products supply the tensor action.",
+      "hypotheses": "Local phases are powers of the primitive root and can be combined into a single global residue phase.",
+      "nonvacuity": "All these matrices are invertible and form a finite set closed under matrix multiplication.",
+      "quantifiers": "Each Pauli word has a residue phase and two residue coordinates at every party.",
+      "scope_and_credit": "The source defines these Pauli operations in Section 2, p. 2 Eq. (7), p. 3 Eq. (10) and the Pauli group paragraph.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Empty families generate the identity, repeated and dependent generators are permitted.",
+      "clause": "stabilizer",
+      "conclusion": "IsStabilizer expresses precisely the abelian scalar-free subgroup condition.",
+      "definitions": "The multiplicative closure of finite invertible Pauli matrices is a subgroup, and generator commutation extends to its elements.",
+      "dependencies": "The finite Pauli matrix group justifies the generated submonoid representation and its equality with the generated subgroup.",
+      "hypotheses": "The two conjuncts impose pairwise matrix commutation and exclusion of every scalar except the identity.",
+      "nonvacuity": "Scalar exclusion excludes −I and other nonidentity scalar operators. The upstream common_fixed_subspace_nontrivial lemma derives nonzero common fixed vectors.",
+      "quantifiers": "All generator pairs commute and every generated operator and every complex scalar is covered by the scalar condition.",
+      "scope_and_credit": "These are the two defining conditions on p. 3 in Section 2 immediately before Eq. (11).",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty-generator intersection is the whole ambient space. Scaling does not alter fixed-space membership.",
+      "clause": "fixed-space",
+      "conclusion": "The intersection is the full maximal subspace stabilized by the group and is used as V in the target.",
+      "definitions": "The ambient complex amplitude functions describe the tensor-product space and each fixedSubmodule enforces eigenvalue one.",
+      "dependencies": "Matrix.mulVecLin and LinearMap.fixedSubmodule implement the matrix action and the linear equation Gψ=ψ.",
+      "hypotheses": "A vector fixed by every generator is fixed by every generated operator, as required in Eq. (11).",
+      "nonvacuity": "The fixed upstream common_fixed_subspace_nontrivial theorem proves existence of nonzero vectors under scalar exclusion.",
+      "quantifiers": "The fixed-space intersection is taken over every index of the finite generating family.",
+      "scope_and_credit": "Section 2, p. 3, Eq. (11) and the following paragraph define the stabilized subspace.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero is excluded as a pure state, and N=1 has no nontrivial bipartition.",
+      "clause": "entanglement",
+      "conclusion": "genuinelyEntangled excludes all product vectors of this form in V across all nontrivial cuts.",
+      "definitions": "productAcross describes tensor product decomposition using amplitude functions on the two sides of the cut.",
+      "dependencies": "The tensor-product basis splits into two cut-side bases, giving the equivalence of amplitude factorization and separability.",
+      "hypotheses": "The antecedents require membership of ψ in V, ψ≠0, and nonempty Q and its complement.",
+      "nonvacuity": "For an admissible stabilizer the fixed space is nonzero, so the universal condition addresses actual nonzero vectors.",
+      "quantifiers": "Every nonzero member ψ of V and every subset Q with both sides nonempty are quantified.",
+      "scope_and_credit": "This follows the pure-state and subspace definitions in Section 2, p. 2, Eq. (2) and surrounding prose.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Diagonal pairs give zero and swapping pairs negates the vector, including in characteristic two.",
+      "clause": "commutation-vector",
+      "conclusion": "The formula has the orientation of Eq. (29) and gives the N-coordinate commutation vector of Eq. (28).",
+      "definitions": "From X^a Z^b=omega^(−ab) Z^b X^a the specified order gives c=z_i x_j−x_i z_j, exactly commutationVector.",
+      "dependencies": "The coordinate expression uses the Weyl relation in Eq. (10) and agrees with the upstream localSymplectic formula.",
+      "hypotheses": "The primitive root ensures exponents are unique residues modulo d, and any local scalar phases cancel.",
+      "nonvacuity": "The Pauli factors are invertible, so the phase equation determines an exponent without a vanishing matrix.",
+      "quantifiers": "Every ordered pair of Pauli words has an exponent at every party coordinate.",
+      "scope_and_credit": "The source defines the local exponents and vectors in Section 3, p. 4, Eqs. (28)–(29).",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Diagonal vectors and reversed pairs do not change the span. Empty families yield the zero span.",
+      "clause": "commutation-space",
+      "conclusion": "Module.finrank of this span is precisely the dimension that occurs in Eq. (37).",
+      "definitions": "Submodule.span over ZMod d is K(S) as a subspace of the N-dimensional residue-field vector space.",
+      "dependencies": "Displacement coordinates add under products and the exponent is bilinear, so arbitrary finite generating families yield the same span as independent ones.",
+      "hypotheses": "Primality supplies the field. Global generator commutation forces every vector coordinate sum to vanish by Eq. (30).",
+      "nonvacuity": "The span exists even if all vectors vanish. The lower bound follows from genuine entanglement.",
+      "quantifiers": "The range of all generator pairs in Fin k × Fin k supplies the spanning vectors.",
+      "scope_and_credit": "The paper defines K(S) after Eq. (30), Section 3, p. 4. The fixed upstream theorem uses this same span.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The bound is zero for N=1 and N−1 for d=2, and d−1 never vanishes.",
+      "clause": "bound",
+      "conclusion": "The ceiling is on the left of the Lean ≤ and finrank is on the right, preserving the direction of the paper’s ≥.",
+      "definitions": "For d≥2, the natural quotient (N−1+d−2)/(d−1) is exactly ceil((N−1)/(d−1)).",
+      "dependencies": "The Mathlib-only target matches the fixed upstream claim at lines 562–568 and result at lines 697–708 after the coordinate adapter.",
+      "hypotheses": "The premises are prime d, scalar-free commuting Pauli stabilizer and genuine entanglement of its fixed subspace.",
+      "nonvacuity": "The scalar exclusion supplies nonzero fixed vectors, and the rank inequality has no extra existence or positivity assumption.",
+      "quantifiers": "The implication holds for every N≥1, prime d, generator count k and family G with the two antecedents.",
+      "scope_and_credit": "This is the full Conjecture 1 of Makuta, Kuzaka and Augusiak in v2 p. 5 Eq. (37), with two-generator case Theorem 3 and the question repeated on p. 8.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "0a4a0627db69c419d9572042da690e284a322a3cf1a8fbdb2b4c206b4e303150",
+  "repository": "lean4human/L4H-20261210-202353-0B69-GenuineStabilizerEntanglementBoundsCommutationRank",
+  "reviewer_operation": "site-review-08N2aenCdHutl_SuLjOU4VGo-IonTQHWP2PoX3Iov9k",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The whole Conjecture 1 in Section 3, p. 5, Eq. (37) is accounted for. The paper’s tensor-product spaces, genuine entanglement, Pauli operators, stabilizer group and common fixed subspace are defined in Section 2, pp. 2–3. The commutation exponents and span are defined in Section 3, p. 4, Eqs. (28)–(30). All hypotheses, quantifiers, mathematical objects and inequality direction are represented in the frozen target. Theorem 3 answers the two-generator case and the original authors still request a general proof in Section 5, p. 8. All eight clauses are anchored in the actual frozen manuscript and Lean bytes.",
+  "source_digest": "ab2667fb2a699cfa44def5491809282adabdf3418878021852cd6728af9ffb02",
+  "target_id": "proposition"
+}

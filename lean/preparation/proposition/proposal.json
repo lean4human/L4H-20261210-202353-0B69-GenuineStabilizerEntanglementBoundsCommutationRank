@@ -1,0 +1,119 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $N\\geq 1$, let $d$ be prime, and write $\\mathbb F_d=\\mathbb Z/d\\mathbb Z$",
+      "id": "domain",
+      "lean_fragment": "∀ (N d k : ℕ), 1 ≤ N → ∀ hd : Nat.Prime d,\n    ∀ G : Fin k → StabilizerCommutationRank.PauliWord N d,",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$\\omega=\\exp(2\\pi\\mathrm i/d)$. In the standard basis indexed by $\\mathbb F_d$, the shift and clock act by $X|t\\rangle=|t+1\\rangle$ and $Z|t\\rangle=\\omega^t|t\\rangle$.\n\nA Pauli word on $N$ parties has the form $\\omega^r\\bigotimes_{n=1}^N X^{x_n}Z^{z_n}$ with $r,x_n,z_n\\in\\mathbb F_d$.",
+      "id": "pauli",
+      "lean_fragment": "structure StabilizerCommutationRank.PauliWord (N d : ℕ) where\n  phase : ZMod d\n  x : Fin N → ZMod d\n  z : Fin N → ZMod d\n\nnoncomputable def StabilizerCommutationRank.root (d : ℕ) : ℂ :=\n  Complex.exp (2 * Real.pi * Complex.I / d)\n\ndef StabilizerCommutationRank.shift (d : ℕ) [NeZero d] :\n    Matrix (ZMod d) (ZMod d) ℂ :=\n  Matrix.circulant (fun i => if i = 1 then 1 else 0)\n\nnoncomputable def StabilizerCommutationRank.clock (d : ℕ) :\n    Matrix (ZMod d) (ZMod d) ℂ :=\n  Matrix.diagonal (fun i => StabilizerCommutationRank.root d ^ i.val)\n\nnoncomputable def StabilizerCommutationRank.displacement (d : ℕ) [NeZero d]\n    (a b : ZMod d) : Matrix (ZMod d) (ZMod d) ℂ :=\n  StabilizerCommutationRank.shift d ^ a.val * StabilizerCommutationRank.clock d ^ b.val\n\nnoncomputable def StabilizerCommutationRank.operator {N d : ℕ} [NeZero d]\n    (w : StabilizerCommutationRank.PauliWord N d) :\n    Matrix (Fin N → ZMod d) (Fin N → ZMod d) ℂ :=\n  (StabilizerCommutationRank.root d ^ w.phase.val) • Matrix.of (fun u v =>\n    ∏ j, StabilizerCommutationRank.displacement d (w.x j) (w.z j) (u j) (v j))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A stabilizer is an abelian subgroup of these Pauli words whose only scalar matrix is the identity.",
+      "id": "stabilizer",
+      "lean_fragment": "noncomputable def StabilizerCommutationRank.generatedOperators {N d k : ℕ} [NeZero d]\n    (G : Fin k → StabilizerCommutationRank.PauliWord N d) :\n    Submonoid (Matrix (Fin N → ZMod d) (Fin N → ZMod d) ℂ) :=\n  Submonoid.closure (Set.range (fun i => StabilizerCommutationRank.operator (G i)))\n\ndef StabilizerCommutationRank.IsStabilizer {N d k : ℕ} [NeZero d]\n    (G : Fin k → StabilizerCommutationRank.PauliWord N d) : Prop :=\n  (∀ i j, Commute (StabilizerCommutationRank.operator (G i))\n    (StabilizerCommutationRank.operator (G j))) ∧\n  (∀ A ∈ StabilizerCommutationRank.generatedOperators G, ∀ c : ℂ,\n    A = Matrix.scalar (Fin N → ZMod d) c → c = 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Its stabilizer subspace $V$ is the common fixed space of the generators.",
+      "id": "fixed-space",
+      "lean_fragment": "noncomputable def StabilizerCommutationRank.fixedSpace {N d k : ℕ} [NeZero d]\n    (G : Fin k → StabilizerCommutationRank.PauliWord N d) :\n    Submodule ℂ ((Fin N → ZMod d) → ℂ) :=\n  ⨅ i, LinearMap.fixedSubmodule (StabilizerCommutationRank.operator (G i)).mulVecLin",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The subspace is genuinely multipartite entangled if every nonzero vector in it is entangled across every bipartition with two nonempty sides.",
+      "id": "entanglement",
+      "lean_fragment": "def StabilizerCommutationRank.productAcross {N d : ℕ} (Q : Set (Fin N))\n    (ψ : (Fin N → ZMod d) → ℂ) : Prop :=\n  ∃ u : (Q → ZMod d) → ℂ, ∃ v : ((Qᶜ : Set (Fin N)) → ZMod d) → ℂ,\n    ∀ x, ψ x = u (fun q => x q.1) * v (fun q => x q.1)\n\ndef StabilizerCommutationRank.genuinelyEntangled {N d k : ℕ} [NeZero d]\n    (G : Fin k → StabilizerCommutationRank.PauliWord N d) : Prop :=\n  ∀ ψ, ψ ∈ StabilizerCommutationRank.fixedSpace G → ψ ≠ 0 →\n    ∀ Q : Set (Fin N), Q.Nonempty → Qᶜ.Nonempty →\n      ¬ StabilizerCommutationRank.productAcross Q ψ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each pair $G_i,G_j$ and each party $n$, define $c_{ij}(n)\\in\\mathbb F_d$ by $G_{i,n}G_{j,n}=\\omega^{c_{ij}(n)}G_{j,n}G_{i,n}$, where $G_{i,n}$ and $G_{j,n}$ are their local factors.",
+      "id": "commutation-vector",
+      "lean_fragment": "def StabilizerCommutationRank.commutationVector {N d : ℕ}\n    (a b : StabilizerCommutationRank.PauliWord N d) : Fin N → ZMod d :=\n  fun j => a.z j * b.x j - a.x j * b.z j",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The commutation space $K(\\mathbb S)$ is the $\\mathbb F_d$-linear span of the vectors $c_{ij}\\in\\mathbb F_d^N$.",
+      "id": "commutation-space",
+      "lean_fragment": "noncomputable def StabilizerCommutationRank.commutationSpace {N d k : ℕ} [Fact d.Prime]\n    (G : Fin k → StabilizerCommutationRank.PauliWord N d) :\n    Submodule (ZMod d) (Fin N → ZMod d) :=\n  Submodule.span (ZMod d) (Set.range (fun ij : Fin k × Fin k =>\n    StabilizerCommutationRank.commutationVector (G ij.1) (G ij.2)))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "If $V$ is genuinely multipartite entangled, prove that\n\n$$\\dim_{\\mathbb F_d} K(\\mathbb S)\\geq \\left\\lceil\\frac{N-1}{d-1}\\right\\rceil.$$",
+      "id": "bound",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (N d k : ℕ), 1 ≤ N → ∀ hd : Nat.Prime d,\n    ∀ G : Fin k → StabilizerCommutationRank.PauliWord N d,\n      @StabilizerCommutationRank.IsStabilizer N d k ⟨hd.ne_zero⟩ G →\n      @StabilizerCommutationRank.genuinelyEntangled N d k ⟨hd.ne_zero⟩ G →\n      (N - 1 + (d - 2)) / (d - 1) ≤\n        Module.finrank (ZMod d) (@StabilizerCommutationRank.commutationSpace N d k ⟨hd⟩ G)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-cabd792266bfce95329b9a04b0c4b1aa8c4c6548",
+  "reading": {
+    "en": {
+      "contribution": "The frozen target expresses the complete prime-dimensional commutation-rank lower bound in Conjecture 1 using Pauli matrices, common fixed spaces and tensor-product amplitude factorization. The fixed Trureturing result settles the bound using Chevalley–Warning.",
+      "credit": "Owidiusz Makuta, Błażej Kuzaka and Remigiusz Augusiak proposed Conjecture 1 in arXiv:2203.16902v2, p. 5, Eq. (37), and proved its two-generator case in Theorem 3. The general formal proof is credited to the Trureturing contributors and their fixed theorem result.",
+      "motivation": "The commutation space measures the local noncommutativity necessary for genuine multipartite entanglement and bounds the number of independent generators of a stabilizer code.",
+      "statement": "Let $\\mathbb S=\\langle G_1,\\dots,G_k\\rangle$ be a stabilizer on $N$ parties of the same prime local dimension $d$, and let $V$ be its stabilizer subspace. If $V$ is genuinely multipartite entangled, prove that\n\n$$\\dim_{\\mathbb F_d} K(\\mathbb S)\\geq \\left\\lceil\\frac{N-1}{d-1}\\right\\rceil.$$",
+      "title": "Makuta–Kuzaka–Augusiak Conjecture 1 on the commutation rank of stabilizers"
+    },
+    "zh": {
+      "contribution": "冻结目标用实际泡利矩阵、公共不动子空间和张量积振幅分解完整表达素数局部维数的猜想1。固定Trureturing定理使用Chevalley–Warning定理证明所求下界。",
+      "credit": "Owidiusz Makuta、Błażej Kuzaka和Remigiusz Augusiak在arXiv:2203.16902v2第5页式（37）提出猜想1，定理3证明两个生成元的情形。后续一般形式化解答归功于Trureturing贡献者及固定定理result。",
+      "motivation": "交换空间量化真正多体纠缠所需的局部不交换性，并通过独立生成元的个数约束稳定子码的维数。",
+      "statement": "设 $\\mathbb S=\\langle G_1,\\dots,G_k\\rangle$ 是 $N$ 个子系统上的稳定子群，各子系统的局部维数均为素数 $d$。设 $V$ 为其稳定子子空间。若 $V$ 真正多体纠缠，证明\n\n$$\\dim_{\\mathbb F_d} K(\\mathbb S)\\geq \\left\\lceil\\frac{N-1}{d-1}\\right\\rceil.$$",
+      "title": "Makuta–Kuzaka–Augusiak 关于稳定子交换空间维数的猜想 1"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-202353-0B69-GenuineStabilizerEntanglementBoundsCommutationRank",
+  "review_scope": {
+    "boundary_cases": "N=1 has no nontrivial cuts and lower bound zero. d=2 gives N−1. Empty or redundant generator families are handled by the group and span definitions.",
+    "correspondence": {
+      "conclusion": "The ceiling quotient is equivalent to the natural quotient in the target and the dimension over ZMod d is at least that quotient.",
+      "correspondence": "The eight exact README and Lean anchors account for the complete source statement, including the operator phase, local exponents, common fixed subspace, tensor factorization and implication direction.",
+      "definitions": "Section 2, pp. 2–3 defines the Pauli matrices, stabilizer, fixed space and genuine entanglement. Section 3, p. 4 defines local exponents and their span in Eqs. (28)–(30).",
+      "hypotheses": "Positive N, prime dimension, finite commuting Pauli generators with scalar exclusion, and genuine entanglement across every nontrivial bipartition.",
+      "reviewer": "site-review-08N2aenCdHutl_SuLjOU4VGo-IonTQHWP2PoX3Iov9k",
+      "scope": "Conjecture 1 in the fixed arXiv v2 version. The related maximal-dimension Conjecture 2 and optimal-threshold attainment have distinct conclusions.",
+      "source_statement": "Section 3, p. 5, Eq. (37) conjectures the stated lower bound for genuinely entangled stabilizer subspaces of prime local dimension."
+    },
+    "dependencies": "The target imports Mathlib and defines its mathematical objects locally. The fixed Trureturing result is the subsequent proof and the proposed solution converts the word coordinates.",
+    "domains": "N is a positive natural number, d is any prime natural number, and k is arbitrary, with generator coordinates in the prime residue field and amplitudes in complex numbers.",
+    "nonvacuity": "Finite invertible Pauli matrices and scalar exclusion imply a nonzero common fixed vector, established by the upstream common_fixed_subspace_nontrivial lemma.",
+    "preparer": "site-publication-cabd792266bfce95329b9a04b0c4b1aa8c4c6548",
+    "reviewer": "site-review-08N2aenCdHutl_SuLjOU4VGo-IonTQHWP2PoX3Iov9k",
+    "source_sha256": "ab2667fb2a699cfa44def5491809282adabdf3418878021852cd6728af9ffb02",
+    "target_digest": "6e71afa5dce79c5eb823348dea753e57ea7e467124e667d963484aad20d89ca4"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Owidiusz Makuta",
+      "Błażej Kuzaka",
+      "Remigiusz Augusiak"
+    ],
+    "locator": "arXiv:2203.16902v2, Section 3, page 5, Conjecture 1, equation (37).",
+    "path": "README.md",
+    "prior_credit": "Makuta, Kuzaka and Augusiak posed Conjecture 1 and proved its two-generator case in Theorem 3. The Trureturing contributors proved Conjecture 1 in Lean using the Chevalley–Warning theorem.",
+    "revision": "cabd792266bfce95329b9a04b0c4b1aa8c4c6548",
+    "sha256": "ab2667fb2a699cfa44def5491809282adabdf3418878021852cd6728af9ffb02"
+  },
+  "source_digest": "ab2667fb2a699cfa44def5491809282adabdf3418878021852cd6728af9ffb02",
+  "sources": {
+    "README.md": {
+      "sha256": "ab2667fb2a699cfa44def5491809282adabdf3418878021852cd6728af9ffb02"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators\n\nstructure StabilizerCommutationRank.PauliWord (N d : ℕ) where\n  phase : ZMod d\n  x : Fin N → ZMod d\n  z : Fin N → ZMod d\n\nnoncomputable def StabilizerCommutationRank.root (d : ℕ) : ℂ :=\n  Complex.exp (2 * Real.pi * Complex.I / d)\n\ndef StabilizerCommutationRank.shift (d : ℕ) [NeZero d] :\n    Matrix (ZMod d) (ZMod d) ℂ :=\n  Matrix.circulant (fun i => if i = 1 then 1 else 0)\n\nnoncomputable def StabilizerCommutationRank.clock (d : ℕ) :\n    Matrix (ZMod d) (ZMod d) ℂ :=\n  Matrix.diagonal (fun i => StabilizerCommutationRank.root d ^ i.val)\n\nnoncomputable def StabilizerCommutationRank.displacement (d : ℕ) [NeZero d]\n    (a b : ZMod d) : Matrix (ZMod d) (ZMod d) ℂ :=\n  StabilizerCommutationRank.shift d ^ a.val * StabilizerCommutationRank.clock d ^ b.val\n\nnoncomputable def StabilizerCommutationRank.operator {N d : ℕ} [NeZero d]\n    (w : StabilizerCommutationRank.PauliWord N d) :\n    Matrix (Fin N → ZMod d) (Fin N → ZMod d) ℂ :=\n  (StabilizerCommutationRank.root d ^ w.phase.val) • Matrix.of (fun u v =>\n    ∏ j, StabilizerCommutationRank.displacement d (w.x j) (w.z j) (u j) (v j))\n\ndef StabilizerCommutationRank.commutationVector {N d : ℕ}\n    (a b : StabilizerCommutationRank.PauliWord N d) : Fin N → ZMod d :=\n  fun j => a.z j * b.x j - a.x j * b.z j\n\nnoncomputable def StabilizerCommutationRank.fixedSpace {N d k : ℕ} [NeZero d]\n    (G : Fin k → StabilizerCommutationRank.PauliWord N d) :\n    Submodule ℂ ((Fin N → ZMod d) → ℂ) :=\n  ⨅ i, LinearMap.fixedSubmodule (StabilizerCommutationRank.operator (G i)).mulVecLin\n\ndef StabilizerCommutationRank.productAcross {N d : ℕ} (Q : Set (Fin N))\n    (ψ : (Fin N → ZMod d) → ℂ) : Prop :=\n  ∃ u : (Q → ZMod d) → ℂ, ∃ v : ((Qᶜ : Set (Fin N)) → ZMod d) → ℂ,\n    ∀ x, ψ x = u (fun q => x q.1) * v (fun q => x q.1)\n\ndef StabilizerCommutationRank.genuinelyEntangled {N d k : ℕ} [NeZero d]\n    (G : Fin k → StabilizerCommutationRank.PauliWord N d) : Prop :=\n  ∀ ψ, ψ ∈ StabilizerCommutationRank.fixedSpace G → ψ ≠ 0 →\n    ∀ Q : Set (Fin N), Q.Nonempty → Qᶜ.Nonempty →\n      ¬ StabilizerCommutationRank.productAcross Q ψ\n\nnoncomputable def StabilizerCommutationRank.commutationSpace {N d k : ℕ} [Fact d.Prime]\n    (G : Fin k → StabilizerCommutationRank.PauliWord N d) :\n    Submodule (ZMod d) (Fin N → ZMod d) :=\n  Submodule.span (ZMod d) (Set.range (fun ij : Fin k × Fin k =>\n    StabilizerCommutationRank.commutationVector (G ij.1) (G ij.2)))\n\nnoncomputable def StabilizerCommutationRank.generatedOperators {N d k : ℕ} [NeZero d]\n    (G : Fin k → StabilizerCommutationRank.PauliWord N d) :\n    Submonoid (Matrix (Fin N → ZMod d) (Fin N → ZMod d) ℂ) :=\n  Submonoid.closure (Set.range (fun i => StabilizerCommutationRank.operator (G i)))\n\ndef StabilizerCommutationRank.IsStabilizer {N d k : ℕ} [NeZero d]\n    (G : Fin k → StabilizerCommutationRank.PauliWord N d) : Prop :=\n  (∀ i j, Commute (StabilizerCommutationRank.operator (G i))\n    (StabilizerCommutationRank.operator (G j))) ∧\n  (∀ A ∈ StabilizerCommutationRank.generatedOperators G, ∀ c : ℂ,\n    A = Matrix.scalar (Fin N → ZMod d) c → c = 1)\n\n/-- Makuta–Kuzaka–Augusiak, arXiv:2203.16902v2, Conjecture 1. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (N d k : ℕ), 1 ≤ N → ∀ hd : Nat.Prime d,\n    ∀ G : Fin k → StabilizerCommutationRank.PauliWord N d,\n      @StabilizerCommutationRank.IsStabilizer N d k ⟨hd.ne_zero⟩ G →\n      @StabilizerCommutationRank.genuinelyEntangled N d k ⟨hd.ne_zero⟩ G →\n      (N - 1 + (d - 2)) / (d - 1) ≤\n        Module.finrank (ZMod d) (@StabilizerCommutationRank.commutationSpace N d k ⟨hd⟩ G)\n",
+    "state": "preparing",
+    "target_digest": "6e71afa5dce79c5eb823348dea753e57ea7e467124e667d963484aad20d89ca4"
+  },
+  "target_id": "proposition"
+}
